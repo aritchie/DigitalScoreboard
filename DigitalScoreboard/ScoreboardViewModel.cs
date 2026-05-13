@@ -3,33 +3,22 @@ using DigitalScoreboard.Infrastructure;
 namespace DigitalScoreboard;
 
 
-public partial class ScoreboardViewModel : ObservableObject,
+public partial class ScoreboardViewModel(
+    IDialogs dialogs,
+    IScoreboardManager scoreboardManager,
+    IDeviceDisplay display
+) : ObservableObject,
     IPageLifecycleAware,
     IQueryAttributable,
     IDisposable
 {
-    readonly IDeviceDisplay display;
-    readonly IScoreboardManager scoreboardManager;
-    readonly IDialogs dialogs;
     IDisposable? eventSub;
     IDisposable? connSub;
     IDisposable? clockSub;
 
-
-    public ScoreboardViewModel(
-        IDialogs dialogs,
-        IScoreboardManager scoreboardManager,
-        IDeviceDisplay display
-    )
-    {
-        this.dialogs = dialogs;
-        this.display = display;
-        this.scoreboardManager = scoreboardManager;
-    }
-
     public void ApplyQueryAttributes(IDictionary<string, object> query) {}
 
-    public IScoreboard Game => this.scoreboardManager.Current!;
+    public IScoreboard Game => scoreboardManager.Current!;
 
     [ObservableProperty] string connectionInfo = "";
     [ObservableProperty] int period;
@@ -59,7 +48,7 @@ public partial class ScoreboardViewModel : ObservableObject,
     [RelayCommand]
     async Task SetYardsToGo()
     {
-        var result = await this.dialogs.Prompt(
+        var result = await dialogs.Prompt(
             "YTD",
             "Enter yards-to-go",
             keyboard: Keyboard.Numeric
@@ -77,7 +66,7 @@ public partial class ScoreboardViewModel : ObservableObject,
     [RelayCommand]
     async Task IncrementPeriod()
     {
-        var result = await this.dialogs.Confirm("Increment Quarter?", "Next");
+        var result = await dialogs.Confirm("Increment Quarter?", "Next");
         if (result)
             await this.Game.IncrementPeriod();
     }
@@ -97,7 +86,7 @@ public partial class ScoreboardViewModel : ObservableObject,
     async Task SetScore(string cmd)
     {
         var homeTeam = cmd == "home";
-        var value = await this.dialogs.Prompt(
+        var value = await dialogs.Prompt(
             "Score",
             $"{cmd.ToUpper()} Team Score?",
             keyboard: Keyboard.Numeric
@@ -166,13 +155,13 @@ public partial class ScoreboardViewModel : ObservableObject,
                 });
             });
 
-        this.display.KeepScreenOn = true;
+        display.KeepScreenOn = true;
     }
 
 
     public void OnDisappearing()
     {
-        this.display.KeepScreenOn = false;
+        display.KeepScreenOn = false;
         this.Dispose();
     }
 

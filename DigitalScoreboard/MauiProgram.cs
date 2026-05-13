@@ -29,16 +29,10 @@ public static class MauiProgram
         builder.Logging.SetMinimumLevel(LogLevel.Trace);
         builder.Logging.AddDebug();
 #endif
-        RegisterServices(builder.Services);
+        builder.Services.AddSingleton(DeviceDisplay.Current);
+        builder.Services.AddShinyService<AppSettings>();
+        builder.Services.AddBluetoothScoreboardServices();
 
         return builder.Build();
-    }
-
-
-    static void RegisterServices(IServiceCollection s)
-    {
-        s.AddSingleton(DeviceDisplay.Current);
-        s.AddSingleton<AppSettings>();
-        s.AddBluetoothScoreboardServices();
     }
 }

@@ -12,24 +12,18 @@ public interface IBleHostInput
 }
 
 
-public class BleHostScoreboard : AbstractScoreboard, IBleHostInput
+public class BleHostScoreboard(
+    RuleSet rules,
+    AppSettings settings
+) : AbstractScoreboard(
+    settings.AdvertisingName,
+    rules,
+    ScoreboardType.BleHost,
+    new(settings.HomeTeam, 0, rules.MaxTimeouts),
+    new(settings.AwayTeam, 0, rules.MaxTimeouts)
+), IBleHostInput
 {
     readonly Subject<bool> connSubj = new();
-    readonly IDisposable rulesSub;
-
-    public BleHostScoreboard(
-        RuleSet rules,
-        AppSettings settings
-    )
-    : base(
-        settings.AdvertisingName,
-        rules,
-        ScoreboardType.BleHost,
-        new(settings.HomeTeam, 0, rules.MaxTimeouts),
-        new(settings.AwayTeam, 0, rules.MaxTimeouts)
-    )
-    {
-    }
 
 
     public override IObservable<bool> WhenConnectedChanged() => this.connSubj

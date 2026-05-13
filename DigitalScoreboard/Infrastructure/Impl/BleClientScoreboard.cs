@@ -3,33 +3,26 @@ using Shiny.BluetoothLE;
 namespace DigitalScoreboard.Infrastructure.Impl;
 
 
-public class BleClientScoreboard : AbstractScoreboard, IDisposable
+public class BleClientScoreboard(
+    string localName,
+    IPeripheral peripheral,
+    AppSettings settings,
+    RuleSet rules
+) : AbstractScoreboard(
+    localName,
+    rules,
+    ScoreboardType.BleClient,
+    new(settings.HomeTeam, 0, rules.MaxTimeouts),
+    new(settings.AwayTeam, 0, rules.MaxTimeouts)
+), IDisposable
 {
-    readonly IPeripheral peripheral;
     IDisposable? notifySub;
-
-    public BleClientScoreboard(
-        string localName,
-        IPeripheral peripheral,
-        AppSettings settings,
-        RuleSet rules
-    )
-    : base(
-        localName,
-        rules,
-        ScoreboardType.BleClient,
-        new(settings.HomeTeam, 0, rules.MaxTimeouts),
-        new(settings.AwayTeam, 0, rules.MaxTimeouts)
-    )
-    {
-        this.peripheral = peripheral;
-    }
 
     public async Task Connect(CancellationToken ct = default)
     {
-        await this.peripheral.ConnectAsync(null, ct, TimeSpan.FromSeconds(20));
+        await peripheral.ConnectAsync(null, ct, TimeSpan.FromSeconds(20));
 
-        this.notifySub = this.peripheral
+        this.notifySub = peripheral
             .NotifyCharacteristic(Constants.GameServiceUuid, Constants.GameCharacteristicUuid)
             .Where(x => x?.Data != null)
             .Subscribe(x => this.SetFromPacket(x.Data!));
@@ -39,11 +32,11 @@ public class BleClientScoreboard : AbstractScoreboard, IDisposable
         => this.notifySub?.Dispose();
 
     public override IObservable<bool> WhenConnectedChanged()
-        => this.peripheral
+        => peripheral
             .WhenStatusChanged()
             .Select(x => x == ConnectionState.Connected);
 
-    protected override Task Write(byte[] data) => this.peripheral
+    protected override Task Write(byte[] data) => peripheral
         .WriteCharacteristicAsync(
             Constants.GameServiceUuid,
             Constants.GameCharacteristicUuid,
