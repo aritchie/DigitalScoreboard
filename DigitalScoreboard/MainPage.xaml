@@ -1,27 +1,27 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:DigitalScoreboard"
              x:DataType="local:MainViewModel"
              x:Class="DigitalScoreboard.MainPage"
              Title="Scoreboard">
-			 
+
     <ScrollView>
-        <VerticalStackLayout 
-            Spacing="25" 
-            Padding="30,0"  
+        <VerticalStackLayout
+            Spacing="25"
+            Padding="30,0"
             VerticalOptions="Center">
 
             <!--if game-->
-            <Button Text="Current Game" Command="{Binding Current}" />
-            <Button Text="End Game" Command="{Binding EndGame}" />
+            <Button Text="Current Game" Command="{Binding GoToCurrentCommand}" IsVisible="{Binding HasCurrentGame}" />
+            <Button Text="End Game" Command="{Binding EndGameCommand}" IsVisible="{Binding HasCurrentGame}" />
 
-            <Button Text="Start New Game" Command="{Binding NewGame}" />
-            <Button Text="Settings" Command="{Binding Settings}" />
+            <Button Text="Start New Game" Command="{Binding NewGameCommand}" />
+            <Button Text="Settings" Command="{Binding GoToSettingsCommand}" />
 
-            <Button Text="Half Time Countdown" Command="{Binding HalfTime}" />
-            <Button Text="Play Clock" Command="{Binding PlayClock}" />
+            <Button Text="Half Time Countdown" Command="{Binding HalfTimeCommand}" />
+            <Button Text="Play Clock" Command="{Binding GoToPlayClockCommand}" />
         </VerticalStackLayout>
     </ScrollView>
- 
+
 </ContentPage>

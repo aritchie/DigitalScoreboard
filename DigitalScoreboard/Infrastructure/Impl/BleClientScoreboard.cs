@@ -1,4 +1,4 @@
-﻿using Shiny.BluetoothLE;
+using Shiny.BluetoothLE;
 
 namespace DigitalScoreboard.Infrastructure.Impl;
 
@@ -31,7 +31,7 @@ public class BleClientScoreboard : AbstractScoreboard, IDisposable
 
         this.notifySub = this.peripheral
             .NotifyCharacteristic(Constants.GameServiceUuid, Constants.GameCharacteristicUuid)
-            .WhereNotNull()
+            .Where(x => x?.Data != null)
             .Subscribe(x => this.SetFromPacket(x.Data!));
     }
 
@@ -39,7 +39,9 @@ public class BleClientScoreboard : AbstractScoreboard, IDisposable
         => this.notifySub?.Dispose();
 
     public override IObservable<bool> WhenConnectedChanged()
-        => this.peripheral.WhenAnyValue(x => x.Status).Select(x => x == ConnectionState.Connected);
+        => this.peripheral
+            .WhenStatusChanged()
+            .Select(x => x == ConnectionState.Connected);
 
     protected override Task Write(byte[] data) => this.peripheral
         .WriteCharacteristicAsync(
@@ -49,4 +51,3 @@ public class BleClientScoreboard : AbstractScoreboard, IDisposable
             true
         );
 }
-

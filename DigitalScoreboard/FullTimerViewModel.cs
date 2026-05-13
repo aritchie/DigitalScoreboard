@@ -1,5 +1,3 @@
-﻿using DigitalScoreboard.Infrastructure;
-
 namespace DigitalScoreboard;
 
 
@@ -10,7 +8,9 @@ public enum TimerType
 }
 
 
-public class FullTimerViewModel : ViewModel
+public partial class FullTimerViewModel : ObservableObject,
+    IQueryAttributable,
+    IDisposable
 {
     TimeSpan timeRemaining;
     TimeSpan timeRemainingOrig;
@@ -18,45 +18,13 @@ public class FullTimerViewModel : ViewModel
     IDisposable? timerSub;
 
 
-	public FullTimerViewModel(BaseServices services) : base(services)
-	{
-        this.Toggle = ReactiveCommand.Create(() =>
-        {
-            // restart (countdown) vs resume (clock)
-            if (this.timerSub != null)
-            {
-                this.KillTimer();
-                if (this.timerType == TimerType.Countdown)
-                {
-                    this.timeRemaining = this.timeRemainingOrig;
-                    this.SetTimeRemaining();
-                }
-            }
-            else
-            {
-                this.timerSub = Observable
-                    .Interval(TimeSpan.FromSeconds(1))
-                    .SubOnMainThread(x =>
-                    {
-                        this.timeRemaining = this.timeRemaining.Subtract(TimeSpan.FromSeconds(1));
-                        this.SetTimeRemaining();
-                    })
-                    .DisposedBy(this.DestroyWith);
-            }
-        });
-	}
+    [ObservableProperty] string timeRemainingText = "";
 
 
-	public ICommand Toggle { get; }
-    [Reactive] public string TimeRemaining { get; private set; }
-
-
-    public override void OnNavigatedTo(INavigationParameters parameters)
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        base.OnNavigatedTo(parameters);
-
-        this.timerType = parameters.GetValue<TimerType>("Type");
-        var time = parameters.GetValue<int>("Time");
+        this.timerType = (TimerType)query["Type"];
+        var time = (int)query["Time"];
 
         this.timeRemainingOrig = this.timerType == TimerType.Countdown
             ? TimeSpan.FromSeconds(time)
@@ -67,15 +35,43 @@ public class FullTimerViewModel : ViewModel
     }
 
 
+    [RelayCommand]
+    void Toggle()
+    {
+        if (this.timerSub != null)
+        {
+            this.KillTimer();
+            if (this.timerType == TimerType.Countdown)
+            {
+                this.timeRemaining = this.timeRemainingOrig;
+                this.SetTimeRemaining();
+            }
+        }
+        else
+        {
+            this.timerSub = Observable
+                .Interval(TimeSpan.FromSeconds(1))
+                .Subscribe(_ =>
+                {
+                    MainThread.BeginInvokeOnMainThread(() =>
+                    {
+                        this.timeRemaining = this.timeRemaining.Subtract(TimeSpan.FromSeconds(1));
+                        this.SetTimeRemaining();
+                    });
+                });
+        }
+    }
+
+
     void SetTimeRemaining()
     {
         if (this.timerType == TimerType.Clock)
         {
-            this.TimeRemaining = this.timeRemaining.ToGameClock();
+            this.TimeRemainingText = this.timeRemaining.ToGameClock();
         }
         else
         {
-            this.TimeRemaining = Convert
+            this.TimeRemainingText = Convert
                 .ToInt32(Math.Floor(this.timeRemaining.TotalSeconds))
                 .ToString();
         }
@@ -87,4 +83,6 @@ public class FullTimerViewModel : ViewModel
         this.timerSub?.Dispose();
         this.timerSub = null;
     }
+
+    public void Dispose() => this.KillTimer();
 }

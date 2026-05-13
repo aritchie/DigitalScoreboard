@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:DigitalScoreboard"
@@ -14,19 +14,19 @@
 
                 <local:BoardLabel Title="{Binding HomeTeamName}"
                                   Info="{Binding HomeTeamScore}"
-                                  Command="{Binding SetScore}"
+                                  Command="{Binding SetScoreCommand}"
                                   CommandParameter="home"
                                   Grid.Column="0"
                                   Grid.Row="0" />
 
                 <local:BoardLabel Info="{Binding PeriodClock, Converter={StaticResource TimeSpan}}"
-                                  Command="{Binding TogglePeriodClock}"
+                                  Command="{Binding TogglePeriodClockCommand}"
                                   Grid.Column="1"
                                   Grid.Row="0" />
 
                 <local:BoardLabel Title="{Binding AwayTeamName}"
                                   Info="{Binding AwayTeamScore}"
-                                  Command="{Binding SetScore}"
+                                  Command="{Binding SetScoreCommand}"
                                   CommandParameter="away"
                                   Grid.Column="2"
                                   Grid.Row="0" />
@@ -37,29 +37,29 @@
 
                     <local:BoardLabel Title="T.0"
                                       Info="{Binding HomeTeamTimeouts}"
-                                      Command="{Binding DecrementTimeout}"
+                                      Command="{Binding DecrementTimeoutCommand}"
                                       CommandParameter="home"
-                                      Grid.Column="0" />            
+                                      Grid.Column="0" />
 
                     <local:BoardLabel Info="&lt;"
                                       IsVisible="{Binding HomeTeamPossession}"
                                       IsInfoFramed="False"
-                                      Command="{Binding TogglePossession}"
+                                      Command="{Binding TogglePossessionCommand}"
                                       Grid.Column="1" />
 
                     <local:BoardLabel Info="{Binding PlayClock}"
-                                      Command="{Binding TogglePlayClock}"
+                                      Command="{Binding TogglePlayClockCommand}"
                                       Grid.Column="2" />
 
                     <local:BoardLabel Info="&gt;"
                                       IsVisible="{Binding HomeTeamPossession, Converter={StaticResource Not}}"
                                       IsInfoFramed="False"
-                                      Command="{Binding TogglePossession}"
+                                      Command="{Binding TogglePossessionCommand}"
                                       Grid.Column="3" />
 
                     <local:BoardLabel Title="T.0"
                                       Info="{Binding AwayTeamTimeouts}"
-                                      Command="{Binding DecrementTimeout}"
+                                      Command="{Binding DecrementTimeoutCommand}"
                                       CommandParameter="away"
                                       Grid.Column="4" />
                 </Grid>
@@ -70,17 +70,17 @@
 
                     <local:BoardLabel Title="QTR"
                                         Info="{Binding Period}"
-                                        Command="{Binding IncrementPeriod}"
+                                        Command="{Binding IncrementPeriodCommand}"
                                         Grid.Column="0" />
 
                     <local:BoardLabel Title="DOWN"
                                         Info="{Binding Down}"
-                                        Command="{Binding IncrementDown}"
+                                        Command="{Binding IncrementDownCommand}"
                                         Grid.Column="1" />
 
                     <local:BoardLabel Title="YTG"
                                         Info="{Binding YardsToGo}"
-                                        Command="{Binding SetYardsToGo}"
+                                        Command="{Binding SetYardsToGoCommand}"
                                         Grid.Column="2" />
                 </Grid>
             </Grid>
@@ -98,21 +98,21 @@
                     <Grid RowDefinitions="1*,1*,1*" ColumnDefinitions="1*,1*,1*,1*,1*,1*">
 
                         <Label Text="{Binding HomeTeamName}" Grid.Row="0" Grid.Column="0" />
-                        <Button Text="-1" Command="{Binding AddScore}" CommandParameter="home:-1" Grid.Row="0" Grid.Column="1" />
-                        <Button Text="1" Command="{Binding AddScore}" CommandParameter="home:1" Grid.Row="0" Grid.Column="2" />
-                        <Button Text="2" Command="{Binding AddScore}" CommandParameter="home:2" Grid.Row="0" Grid.Column="3" />
-                        <Button Text="3" Command="{Binding AddScore}" CommandParameter="home:3" Grid.Row="0" Grid.Column="4" />
-                        <Button Text="6" Command="{Binding AddScore}" CommandParameter="home:6" Grid.Row="0" Grid.Column="5" />
+                        <Button Text="-1" Command="{Binding AddScoreCommand}" CommandParameter="home:-1" Grid.Row="0" Grid.Column="1" />
+                        <Button Text="1" Command="{Binding AddScoreCommand}" CommandParameter="home:1" Grid.Row="0" Grid.Column="2" />
+                        <Button Text="2" Command="{Binding AddScoreCommand}" CommandParameter="home:2" Grid.Row="0" Grid.Column="3" />
+                        <Button Text="3" Command="{Binding AddScoreCommand}" CommandParameter="home:3" Grid.Row="0" Grid.Column="4" />
+                        <Button Text="6" Command="{Binding AddScoreCommand}" CommandParameter="home:6" Grid.Row="0" Grid.Column="5" />
 
                         <Label Text="{Binding AwayTeamName}" Grid.Row="1" Grid.Column="0" />
-                        <Button Text="-1" Command="{Binding AddScore}" CommandParameter="away:-1" Grid.Row="1" Grid.Column="1" />
-                        <Button Text="1" Command="{Binding AddScore}" CommandParameter="away:1" Grid.Row="1" Grid.Column="2" />
-                        <Button Text="2" Command="{Binding AddScore}" CommandParameter="away:2" Grid.Row="1" Grid.Column="3" />
-                        <Button Text="3" Command="{Binding AddScore}" CommandParameter="away:3" Grid.Row="1" Grid.Column="4" />
-                        <Button Text="6" Command="{Binding AddScore}" CommandParameter="away:6" Grid.Row="1" Grid.Column="5" />
+                        <Button Text="-1" Command="{Binding AddScoreCommand}" CommandParameter="away:-1" Grid.Row="1" Grid.Column="1" />
+                        <Button Text="1" Command="{Binding AddScoreCommand}" CommandParameter="away:1" Grid.Row="1" Grid.Column="2" />
+                        <Button Text="2" Command="{Binding AddScoreCommand}" CommandParameter="away:2" Grid.Row="1" Grid.Column="3" />
+                        <Button Text="3" Command="{Binding AddScoreCommand}" CommandParameter="away:3" Grid.Row="1" Grid.Column="4" />
+                        <Button Text="6" Command="{Binding AddScoreCommand}" CommandParameter="away:6" Grid.Row="1" Grid.Column="5" />
 
                         <Button Text="Start All Clocks"
-                                Command="{Binding StartAllClocks}"
+                                Command="{Binding StartAllClocksCommand}"
                                 Grid.Row="2"
                                 Grid.ColumnSpan="6" />
                     </Grid>

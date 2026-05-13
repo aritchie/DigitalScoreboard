@@ -1,10 +1,9 @@
-﻿global using ReactiveUI;
-global using ReactiveUI.Fody.Helpers;
-global using Shiny;
 global using System.Windows.Input;
 global using System.Reactive;
 global using System.Reactive.Linq;
 global using System.Reactive.Threading.Tasks;
-global using Prism.Navigation;
+global using CommunityToolkit.Mvvm.ComponentModel;
+global using CommunityToolkit.Mvvm.Input;
 global using Microsoft.Extensions.Logging;
 global using Microsoft.Maui;
+global using Shiny;

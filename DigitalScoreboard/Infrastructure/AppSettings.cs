@@ -1,7 +1,7 @@
-﻿namespace DigitalScoreboard.Infrastructure;
+namespace DigitalScoreboard.Infrastructure;
 
 
-public class AppSettings : RuleSet
+public partial class AppSettings : RuleSet
 {
     public void SetRuleSet(string name)
     {
@@ -11,7 +11,7 @@ public class AppSettings : RuleSet
         var rules = this.SavedRules[name];
         rules.BreakTimeMins = this.BreakTimeMins;
 
-        this.RaisePropertyChanged(nameof(this.SavedRules));
+        this.OnPropertyChanged(nameof(this.SavedRules));
     }
 
 
@@ -28,15 +28,13 @@ public class AppSettings : RuleSet
             DefaultYardsToGo = this.DefaultYardsToGo,
             MaxTimeouts = this.MaxTimeouts
         });
-        this.RaisePropertyChanged(nameof(this.SavedRules));
+        this.OnPropertyChanged(nameof(this.SavedRules));
     }
 
 
     public Dictionary<string, RuleSet> SavedRules { get; set; } = new();
 
-
-    // TODO: should randomize... validate at 4 characters - if null, randomize on start?
-    [Reactive] public string AdvertisingName { get; set; } = "1234";
-    [Reactive] public string HomeTeam { get; set; } = "Home";
-    [Reactive] public string AwayTeam { get; set; } = "Away";
+    [ObservableProperty] string advertisingName = "1234";
+    [ObservableProperty] string homeTeam = "Home";
+    [ObservableProperty] string awayTeam = "Away";
 }

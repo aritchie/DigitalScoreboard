@@ -1,176 +1,187 @@
-﻿using DigitalScoreboard.Infrastructure;
+using DigitalScoreboard.Infrastructure;
 
 namespace DigitalScoreboard;
 
 
-public class ScoreboardViewModel : ViewModel
+public partial class ScoreboardViewModel : ObservableObject,
+    IPageLifecycleAware,
+    IQueryAttributable,
+    IDisposable
 {
     readonly IDeviceDisplay display;
     readonly IScoreboardManager scoreboardManager;
+    readonly IDialogs dialogs;
+    IDisposable? eventSub;
+    IDisposable? connSub;
+    IDisposable? clockSub;
 
 
     public ScoreboardViewModel(
-        BaseServices services,
+        IDialogs dialogs,
         IScoreboardManager scoreboardManager,
         IDeviceDisplay display
     )
-    : base(services)
     {
+        this.dialogs = dialogs;
         this.display = display;
         this.scoreboardManager = scoreboardManager;
-
-        this.TogglePlayClock = ReactiveCommand.CreateFromTask(() => this.Game.TogglePlayClock());
-        this.TogglePeriodClock = ReactiveCommand.CreateFromTask(() => this.Game.TogglePeriodClock());
-        this.TogglePossession = ReactiveCommand.CreateFromTask(() => this.Game.TogglePossession());
-
-        this.SetYardsToGo = ReactiveCommand.CreateFromTask(async () =>
-        {
-            var result = await this.Dialogs.Input(
-                "YTD",
-                "Enter yards-to-go",
-                "Set",
-                "Cancel",
-                maxLength: 2,
-                keyboard: InputKeyboard.Numeric
-            );
-            if (Int32.TryParse(result, out var ytg) && ytg > 0 && ytg < 100)
-                await this.Game.SetYardsToGo(ytg);
-        });
-
-        this.IncrementDown = ReactiveCommand.CreateFromTask(() => this.Game.IncrementDown());
-        this.DecrementTimeout = ReactiveCommand.CreateFromTask<string>(cmd => this.Game.UseTimeout(cmd == "home"));
-        this.IncrementPeriod = ReactiveCommand.CreateFromTask(async () =>
-        {
-            var result = await this.Dialogs.Confirm("Next", "Increment Quarter?", "Yes", "No");
-            if (result)
-                await this.Game.IncrementPeriod();
-        });
-
-        this.AddScore = ReactiveCommand.CreateFromTask<string>(async cmd =>
-        {
-            var s = cmd.Split(':');
-            var homeTeam = s[0] == "home";
-            var value = Int32.Parse(s[1]);
-
-            var current = (homeTeam ? this.Game.Home.Score : this.Game.Away.Score);
-            var newScore = current + value;
-            await this.Game.SetScore(homeTeam, newScore);
-        });
-
-        this.SetScore = ReactiveCommand.CreateFromTask<string>(async cmd =>
-        {
-            var homeTeam = cmd == "home";
-            var value = await this.Dialogs.Input(
-                "Score",
-                $"{cmd.ToUpper()} Team Score?",
-                "Set",
-                "Cancel",
-                maxLength: 2,
-                keyboard: InputKeyboard.Numeric
-            );
-            if (Int32.TryParse(value, out var score))
-                await this.Game.SetScore(homeTeam, score);
-        });
-
-        this.StartAllClocks = ReactiveCommand.CreateFromTask(async () =>
-        {
-            // TODO: stop all clocks?
-            // TODO: play clock should always start if period clock is running
-                // press 1 - start play clock, press 2 - start period clock?
-            await this.Game.TogglePlayClock();
-            await this.Game.TogglePeriodClock();
-        });
     }
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query) {}
 
     public IScoreboard Game => this.scoreboardManager.Current!;
 
-    public ICommand AddScore { get; }
-    public ICommand SetScore { get; }
-    public ICommand SetYardsToGo { get; }
-    public ICommand IncrementPeriod { get; }
-    public ICommand IncrementDown { get; }
-    public ICommand DecrementTimeout { get; }
-    public ICommand TogglePossession { get; }
-    public ICommand TogglePlayClock { get; }
-    public ICommand TogglePeriodClock { get; }
-    public ICommand StartAllClocks { get; }
+    [ObservableProperty] string connectionInfo = "";
+    [ObservableProperty] int period;
+    [ObservableProperty] int playClock;
+    [ObservableProperty] TimeSpan periodClock;
+    [ObservableProperty] int down;
+    [ObservableProperty] int yardsToGo;
 
-    [Reactive] public bool ShowRefereeCard { get; private set; }
-    [Reactive] public string ConnectionInfo { get; private set; }
-    [Reactive] public int Period { get; private set; }
-    [Reactive] public int PlayClock { get; private set; }
-    [Reactive] public TimeSpan PeriodClock { get; private set; }
-    [Reactive] public int Down { get; private set; }
-    [Reactive] public int YardsToGo { get; private set; }
+    [ObservableProperty] string homeTeamName = "";
+    [ObservableProperty] int homeTeamScore;
+    [ObservableProperty] bool homeTeamPossession;
+    [ObservableProperty] int homeTeamTimeouts;
 
-    [Reactive] public string HomeTeamName { get; private set; }
-    [Reactive] public int HomeTeamScore { get; private set; }
-    [Reactive] public bool HomeTeamPossession { get; private set; }
-    [Reactive] public int HomeTeamTimeouts { get; private set; }
+    [ObservableProperty] string awayTeamName = "";
+    [ObservableProperty] int awayTeamScore;
+    [ObservableProperty] int awayTeamTimeouts;
 
-    [Reactive] public string AwayTeamName { get; private set; }
-    [Reactive] public int AwayTeamScore { get; private set; }
-    [Reactive] public int AwayTeamTimeouts { get; private set; }
+    [RelayCommand]
+    Task TogglePlayClock() => this.Game.TogglePlayClock();
 
+    [RelayCommand]
+    Task TogglePeriodClock() => this.Game.TogglePeriodClock();
 
-    public override void OnNavigatedTo(INavigationParameters parameters)
+    [RelayCommand]
+    Task TogglePossession() => this.Game.TogglePossession();
+
+    [RelayCommand]
+    async Task SetYardsToGo()
     {
-        base.OnNavigatedTo(parameters);
+        var result = await this.dialogs.Prompt(
+            "YTD",
+            "Enter yards-to-go",
+            keyboard: Keyboard.Numeric
+        );
+        if (Int32.TryParse(result, out var ytg) && ytg > 0 && ytg < 100)
+            await this.Game.SetYardsToGo(ytg);
+    }
+
+    [RelayCommand]
+    Task IncrementDown() => this.Game.IncrementDown();
+
+    [RelayCommand]
+    Task DecrementTimeout(string cmd) => this.Game.UseTimeout(cmd == "home");
+
+    [RelayCommand]
+    async Task IncrementPeriod()
+    {
+        var result = await this.dialogs.Confirm("Increment Quarter?", "Next");
+        if (result)
+            await this.Game.IncrementPeriod();
+    }
+
+    [RelayCommand]
+    async Task AddScore(string cmd)
+    {
+        var s = cmd.Split(':');
+        var homeTeam = s[0] == "home";
+        var value = Int32.Parse(s[1]);
+        var current = homeTeam ? this.Game.Home.Score : this.Game.Away.Score;
+        var newScore = current + value;
+        await this.Game.SetScore(homeTeam, newScore);
+    }
+
+    [RelayCommand]
+    async Task SetScore(string cmd)
+    {
+        var homeTeam = cmd == "home";
+        var value = await this.dialogs.Prompt(
+            "Score",
+            $"{cmd.ToUpper()} Team Score?",
+            keyboard: Keyboard.Numeric
+        );
+        if (Int32.TryParse(value, out var score))
+            await this.Game.SetScore(homeTeam, score);
+    }
+
+    [RelayCommand]
+    async Task StartAllClocks()
+    {
+        await this.Game.TogglePlayClock();
+        await this.Game.TogglePeriodClock();
+    }
+
+    public void OnAppearing()
+    {
         this.SetFromGame();
 
-        this.Game
+        this.eventSub = this.Game
             .WhenEvent()
-            .SubOnMainThread(e =>
+            .Subscribe(e =>
             {
-                this.SetFromGame();
-                if (e == ScoreboardEvent.Sync)
-                    this.PeriodClock = this.Game.PeriodClock;
-            })
-            .DisposedBy(this.DeactivateWith);
-
-        this.Game
-            .WhenConnectedChanged()
-            .SubOnMainThread(connected =>
-            {
-                switch (this.Game.Type)
+                MainThread.BeginInvokeOnMainThread(() =>
                 {
-                    case ScoreboardType.Self:
-                        // show nothing
-                        break;
+                    this.SetFromGame();
+                    if (e == ScoreboardEvent.Sync)
+                        this.PeriodClock = this.Game.PeriodClock;
+                });
+            });
 
-                    case ScoreboardType.BleHost:
-                        this.ConnectionInfo = connected
-                            ? "Client Connected"
-                            : "Connect to " + this.Game.HostName;
-                        break;
-
-                    case ScoreboardType.BleClient:
-                        this.ConnectionInfo = connected
-                            ? "Connected to " + this.Game.HostName
-                            : "Connecting to " + this.Game.HostName;
-                        break;
-                }
-            })
-            .DisposedBy(this.DeactivateWith);
-
-        this.Game
-            .ObserveClocks()
-            .SubOnMainThread(x =>
+        this.connSub = this.Game
+            .WhenConnectedChanged()
+            .Subscribe(connected =>
             {
-                this.PeriodClock = x.Period;
-                this.PlayClock = x.Play;
-            })
-            .DisposedBy(this.DeactivateWith);
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    switch (this.Game.Type)
+                    {
+                        case ScoreboardType.Self:
+                            break;
+
+                        case ScoreboardType.BleHost:
+                            this.ConnectionInfo = connected
+                                ? "Client Connected"
+                                : "Connect to " + this.Game.HostName;
+                            break;
+
+                        case ScoreboardType.BleClient:
+                            this.ConnectionInfo = connected
+                                ? "Connected to " + this.Game.HostName
+                                : "Connecting to " + this.Game.HostName;
+                            break;
+                    }
+                });
+            });
+
+        this.clockSub = this.Game
+            .ObserveClocks()
+            .Subscribe(x =>
+            {
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    this.PeriodClock = x.Period;
+                    this.PlayClock = x.Play;
+                });
+            });
 
         this.display.KeepScreenOn = true;
     }
 
 
-    public override void OnNavigatedFrom(INavigationParameters parameters)
+    public void OnDisappearing()
     {
-        base.OnNavigatedFrom(parameters);
-
         this.display.KeepScreenOn = false;
+        this.Dispose();
+    }
+
+
+    public void Dispose()
+    {
+        this.eventSub?.Dispose();
+        this.connSub?.Dispose();
+        this.clockSub?.Dispose();
     }
 
 

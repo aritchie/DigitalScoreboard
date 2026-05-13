@@ -1,4 +1,4 @@
-﻿using DigitalScoreboard.Infrastructure;
+using DigitalScoreboard.Infrastructure;
 
 namespace DigitalScoreboard;
 

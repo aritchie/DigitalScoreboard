@@ -1,188 +1,157 @@
-﻿using DigitalScoreboard.Infrastructure;
+using DigitalScoreboard.Infrastructure;
 
 namespace DigitalScoreboard;
 
 
-public class SettingsViewModel : ViewModel
+public partial class SettingsViewModel : ObservableObject, INavigationConfirmation
 {
     readonly AppSettings settings;
+    readonly IDialogs dialogs;
     bool isDirty;
 
 
-    public SettingsViewModel(BaseServices services, AppSettings settings) : base(services)
+    public SettingsViewModel(IDialogs dialogs, AppSettings settings)
     {
+        this.dialogs = dialogs;
         this.settings = settings;
         this.SetValues();
-
-        this.WhenAnyProperty()
-            .Skip(1)
-            .Subscribe(_ => this.isDirty = true)
-            .DisposedBy(this.DestroyWith);
-
-        var valid = this.WhenAny(
-            x => x.AdvertisingName,
-            x => x.PlayClock,
-            x => x.HomeTeam,
-            x => x.AwayTeam,
-            x => x.PeriodDuration,
-            x => x.Periods,
-            x => x.Downs,
-            x => x.MaxTimeouts,
-            x => x.BreakTimeMins,
-            x => x.DefaultYardsToGo,
-            (adn, pc, ht, at, pd, p, downs, to, bt, ytg) =>
-            {
-                var len = adn.GetValue().Length;
-                if (len < 4 || len > 8)
-                    return false;
-
-                if (pc.GetValue() < 10 || pc.GetValue() > 120)
-                    return false;
-
-                if (ht.GetValue().IsEmpty())
-                    return false;
-
-                if (at.GetValue().IsEmpty())
-                    return false;
-
-                if (at.GetValue().Equals(ht.GetValue(), StringComparison.InvariantCultureIgnoreCase))
-                    return false;
-
-                if (pd.GetValue() < 2 || pd.GetValue() > 120)
-                    return false;
-
-                if (p.GetValue() < 1 || p.GetValue() > 9)
-                    return false;
-
-                if (downs.GetValue() < 1 || downs.GetValue() > 20)
-                    return false;
-
-                if (to.GetValue() < 1 || to.GetValue() > 9)
-                    return false;
-
-                if (bt.GetValue() < 1 || bt.GetValue() > 99)
-                    return false;
-
-                if (ytg.GetValue() < 10 || ytg.GetValue() > 100)
-                    return false;
-
-                return true;
-            }
-        );
-
-        this.SwitchTeams = ReactiveCommand.Create(() =>
-        {
-            var ht = this.HomeTeam;
-            this.HomeTeam = this.AwayTeam ?? "";
-            this.AwayTeam = ht ?? "";
-        });
-
-        this.Save = ReactiveCommand.Create(
-            async () =>
-            {
-                settings.AdvertisingName = this.AdvertisingName!;
-                settings.PlayClock = this.PlayClock;
-                settings.HomeTeam = this.HomeTeam!;
-                settings.AwayTeam = this.AwayTeam!;
-                settings.PeriodDurationMins = this.PeriodDuration;
-                settings.Periods = this.Periods;
-                settings.Downs = this.Downs;
-                settings.MaxTimeouts = this.MaxTimeouts;
-                settings.BreakTimeMins = this.BreakTimeMins;
-                settings.DefaultYardsToGo = this.DefaultYardsToGo;
-
-                //if (settings.CurrentGame != null)
-                //{
-                //    settings.CurrentGame.HomeTeamName = this.HomeTeam;
-                //    settings.CurrentGame.AwayTeamName = this.AwayTeam;
-                //}
-                await this.Dialogs.Alert("Settings Saved");
-                this.isDirty = false;
-            },
-            valid
-        );
-
-        this.SaveRuleSet = ReactiveCommand.Create(
-            async () =>
-            {
-                if (this.RuleSetName.IsEmpty())
-                    await this.Dialogs.Alert("You must enter a rule set name");
-                else
-                {
-                    settings.SaveCurrentRuleSet(this.RuleSetName!);
-                    this.SetValues();
-                    await this.Dialogs.Alert($"Ruleset '{this.RuleSetName}' saved successfully");
-                }
-            },
-            valid
-        );
-
-        this.RestoreDefaultRules = ReactiveCommand.CreateFromTask(async () =>
-        {
-            var result = await this.Dialogs.Confirm("Set default rules", "Confirm", "Yes", "No");
-            if (result)
-            {
-                var def = new RuleSet();
-                settings.PeriodDurationMins = def.PeriodDurationMins;
-                settings.Periods = def.Periods;
-                settings.Downs = def.Downs;
-                settings.MaxTimeouts = def.MaxTimeouts;
-                settings.BreakTimeMins = def.BreakTimeMins;
-                settings.DefaultYardsToGo = def.DefaultYardsToGo;
-
-                this.SetValues();
-                await this.Dialogs.Alert("Default rules restored");
-            }
-        });
     }
 
-    public ICommand Save { get; }
-    public ICommand SwitchTeams { get; }
-    public ICommand SaveRuleSet { get; }
-    public ICommand RestoreDefaultRules { get; }
+
+    [ObservableProperty] string advertisingName = "";
+    [ObservableProperty] string ruleSetName = "";
+    [ObservableProperty] int defaultYardsToGo;
+    [ObservableProperty] int breakTimeMins;
+    [ObservableProperty] int playClock;
+    [ObservableProperty] int periodDuration;
+    [ObservableProperty] int periods;
+    [ObservableProperty] int downs;
+    [ObservableProperty] int maxTimeouts;
+    [ObservableProperty] string homeTeam = "";
+    [ObservableProperty] string awayTeam = "";
+
+    protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.PropertyName != nameof(SavedRuleSets))
+            this.isDirty = true;
+    }
+
+    bool IsValid()
+    {
+        if (this.AdvertisingName.Length < 4 || this.AdvertisingName.Length > 8) return false;
+        if (this.PlayClock < 10 || this.PlayClock > 120) return false;
+        if (string.IsNullOrWhiteSpace(this.HomeTeam)) return false;
+        if (string.IsNullOrWhiteSpace(this.AwayTeam)) return false;
+        if (this.AwayTeam.Equals(this.HomeTeam, StringComparison.InvariantCultureIgnoreCase)) return false;
+        if (this.PeriodDuration < 2 || this.PeriodDuration > 120) return false;
+        if (this.Periods < 1 || this.Periods > 9) return false;
+        if (this.Downs < 1 || this.Downs > 20) return false;
+        if (this.MaxTimeouts < 1 || this.MaxTimeouts > 9) return false;
+        if (this.BreakTimeMins < 1 || this.BreakTimeMins > 99) return false;
+        if (this.DefaultYardsToGo < 10 || this.DefaultYardsToGo > 100) return false;
+        return true;
+    }
+
+
+    [RelayCommand]
+    void SwitchTeams()
+    {
+        var ht = this.HomeTeam;
+        this.HomeTeam = this.AwayTeam ?? "";
+        this.AwayTeam = ht ?? "";
+    }
+
+
+    [RelayCommand]
+    async Task Save()
+    {
+        if (!this.IsValid()) return;
+
+        settings.AdvertisingName = this.AdvertisingName!;
+        settings.PlayClock = this.PlayClock;
+        settings.HomeTeam = this.HomeTeam!;
+        settings.AwayTeam = this.AwayTeam!;
+        settings.PeriodDurationMins = this.PeriodDuration;
+        settings.Periods = this.Periods;
+        settings.Downs = this.Downs;
+        settings.MaxTimeouts = this.MaxTimeouts;
+        settings.BreakTimeMins = this.BreakTimeMins;
+        settings.DefaultYardsToGo = this.DefaultYardsToGo;
+
+        await this.dialogs.Alert("Saved", "Settings Saved");
+        this.isDirty = false;
+    }
+
+
+    [RelayCommand]
+    async Task SaveRuleSet()
+    {
+        if (!this.IsValid()) return;
+
+        if (string.IsNullOrWhiteSpace(this.RuleSetName))
+        {
+            await this.dialogs.Alert("Error", "You must enter a rule set name");
+        }
+        else
+        {
+            settings.SaveCurrentRuleSet(this.RuleSetName!);
+            this.SetValues();
+            await this.dialogs.Alert("Saved", $"Ruleset '{this.RuleSetName}' saved successfully");
+        }
+    }
+
+
+    [RelayCommand]
+    async Task RestoreDefaultRules()
+    {
+        var result = await this.dialogs.Confirm("Confirm", "Set default rules");
+        if (result)
+        {
+            var def = new RuleSet();
+            settings.PeriodDurationMins = def.PeriodDurationMins;
+            settings.Periods = def.Periods;
+            settings.Downs = def.Downs;
+            settings.MaxTimeouts = def.MaxTimeouts;
+            settings.BreakTimeMins = def.BreakTimeMins;
+            settings.DefaultYardsToGo = def.DefaultYardsToGo;
+
+            this.SetValues();
+            await this.dialogs.Alert("Done", "Default rules restored");
+        }
+    }
+
 
     public IList<RuleSetViewModel> SavedRuleSets => this.settings
         .SavedRules
         .Select(x => new RuleSetViewModel(
             x.Key,
-            ReactiveCommand.CreateFromTask(async () =>
+            new AsyncRelayCommand(async () =>
             {
-                var result = await this.Dialogs.Confirm(
-                    $"Do you wish to load '{x.Key}' as your current rules?",
+                var result = await this.dialogs.Confirm(
                     "Confirm",
-                    "Yes",
-                    "No"
+                    $"Do you wish to load '{x.Key}' as your current rules?"
                 );
                 if (result)
                 {
                     this.settings.SetRuleSet(x.Key);
-                    this.RaisePropertyChanged();
-                    await this.Dialogs.Alert($"{x.Key} is now the active ruleset");
+                    this.OnPropertyChanged(nameof(SavedRuleSets));
+                    await this.dialogs.Alert("Done", $"{x.Key} is now the active ruleset");
                 }
             })
         ))
         .ToList();
 
-    [Reactive] public string AdvertisingName { get; set; }
-    [Reactive] public string RuleSetName { get; set; }
-    [Reactive] public int DefaultYardsToGo { get; set; }
-    [Reactive] public int BreakTimeMins { get; set; }
-    [Reactive] public int PlayClock { get; set; }
-    [Reactive] public int PeriodDuration { get; set; }
-    [Reactive] public int Periods { get; set; }
-    [Reactive] public int Downs { get; set; }
-    [Reactive] public int MaxTimeouts { get; set; }
-    [Reactive] public string Font { get; set; }
-    [Reactive] public string HomeTeam { get; set; }
-    [Reactive] public string AwayTeam { get; set; }
 
-
-    public override Task<bool> CanNavigateAsync(INavigationParameters parameters)
+    public async Task<bool> CanNavigate()
     {
         if (this.isDirty)
-            return this.Dialogs.Confirm("Changes were made but not saved. Continue back to Main Screen?");
+            return await this.dialogs.Confirm(
+                "Unsaved Changes",
+                "Changes were made but not saved. Continue back to Main Screen?"
+            );
 
-        return base.CanNavigateAsync(parameters);
+        return true;
     }
 
 
@@ -199,6 +168,7 @@ public class SettingsViewModel : ViewModel
         this.MaxTimeouts = this.settings.MaxTimeouts;
         this.BreakTimeMins = this.settings.BreakTimeMins;
         this.DefaultYardsToGo = this.settings.DefaultYardsToGo;
+        this.isDirty = false;
     }
 }
 

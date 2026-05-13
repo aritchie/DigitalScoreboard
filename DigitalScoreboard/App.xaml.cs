@@ -1,12 +1,14 @@
-﻿namespace DigitalScoreboard;
+namespace DigitalScoreboard;
 
 
 public partial class App : Application
 {
-	public App()
-	{
-		this.InitializeComponent();
+    public App()
+    {
+        this.InitializeComponent();
+        FillLabel.Wireup();
+    }
 
-		FillLabel.Wireup();
-	}
+    protected override Window CreateWindow(IActivationState? activationState)
+        => new(new AppShell());
 }

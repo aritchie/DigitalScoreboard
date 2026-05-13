@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="features per scoreboard.xlsx" />
+    <File Path="readme.md" />
+  </Folder>
+  <Project Path="DigitalScoreboard/DigitalScoreboard.csproj">
+    <Deploy />
+  </Project>
+</Solution>

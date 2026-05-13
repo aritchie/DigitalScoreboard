@@ -1,15 +1,15 @@
-﻿namespace DigitalScoreboard.Infrastructure;
+namespace DigitalScoreboard.Infrastructure;
 
-public class RuleSet : ReactiveObject
+public partial class RuleSet : ObservableObject
 {
-    [Reactive] public int BreakTimeMins { get; set; } = 10;
-    [Reactive] public int DefaultYardsToGo { get; set; } = 10;
-    [Reactive] public int Downs { get; set; } = 4;
-    [Reactive] public int MaxTimeouts { get; set; } = 3;
-    [Reactive] public int Periods { get; set; } = 4;
-    [Reactive] public int PeriodDurationMins { get; set; } = 15;
-    [Reactive] public int PlayClock { get; set; } = 40;
-    
+    [ObservableProperty] int breakTimeMins = 10;
+    [ObservableProperty] int defaultYardsToGo = 10;
+    [ObservableProperty] int downs = 4;
+    [ObservableProperty] int maxTimeouts = 3;
+    [ObservableProperty] int periods = 4;
+    [ObservableProperty] int periodDurationMins = 15;
+    [ObservableProperty] int playClock = 40;
+
 
     public byte[] ToBytes()
     {

@@ -1,4 +1,3 @@
-﻿using DigitalScoreboard.Infrastructure;
 #if IOS || MACCATALYST
 using Foundation;
 using UIKit;
@@ -9,21 +8,10 @@ namespace DigitalScoreboard;
 
 public partial class ScoreboardPage : ContentPage
 {
-#if ANDROID
-    readonly AndroidPlatform platform;
-
-
-    public ScoreboardPage(AndroidPlatform platform)
-    {
-        this.InitializeComponent();
-        this.platform = platform;
-    }
-#else
     public ScoreboardPage()
     {
         this.InitializeComponent();
     }
-#endif
 
     protected override void OnNavigatedTo(NavigatedToEventArgs args)
     {
@@ -35,7 +23,7 @@ public partial class ScoreboardPage : ContentPage
             new NSString("orientation")
         );
 #elif ANDROID
-        this.platform.CurrentActivity!.RequestedOrientation = Android.Content.PM.ScreenOrientation.Landscape;
+        Platform.CurrentActivity!.RequestedOrientation = Android.Content.PM.ScreenOrientation.Landscape;
 #endif
     }
 
@@ -51,7 +39,7 @@ public partial class ScoreboardPage : ContentPage
             new NSString("orientation")
         );
 #elif ANDROID
-        this.platform.CurrentActivity!.RequestedOrientation = Android.Content.PM.ScreenOrientation.Unspecified;
+        Platform.CurrentActivity!.RequestedOrientation = Android.Content.PM.ScreenOrientation.Unspecified;
 #endif
     }
 }

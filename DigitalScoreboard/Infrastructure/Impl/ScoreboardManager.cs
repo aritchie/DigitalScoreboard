@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Reactive.Concurrency;
 using System.Reactive.Disposables;
 using System.Reactive.Subjects;
@@ -36,33 +36,30 @@ public class ScoreboardManager : IScoreboardManager
         this.scanner
             .WhenScan()
             .Where(x => x.ScanResult?.LocalName != null)
-            .SubOnMainThread(scan =>
+            .Subscribe(scan =>
             {
                 var sr = scan.ScanResult!;
 
-                switch (scan.Action)
+                MainThread.BeginInvokeOnMainThread(() =>
                 {
-                    case ManagedScanListAction.Add:
-                        this.Scoreboards.Add(new BleClientScoreboard(
-                            sr.LocalName!,
-                            sr.Peripheral,
-                            this.appSettings,
-                            this.appSettings
-                        ));
-                        break;
+                    switch (scan.Action)
+                    {
+                        case ManagedScanListAction.Add:
+                            this.Scoreboards.Add(new BleClientScoreboard(
+                                sr.LocalName!,
+                                sr.Peripheral,
+                                this.appSettings,
+                                this.appSettings
+                            ));
+                            break;
 
-                    //case ManagedScanListAction.Update:
-                    //    //var item = this.Scoreboards.FirstOrDefault(x => x.Name.Equals(sr.LocalName)) as ScoreboardImpl;
-                    //    //if (item != null)
-                    //    //    item.SignalStrength = sr.Rssi;
-                    //    break;
-
-                    case ManagedScanListAction.Remove:
-                        var remove = this.Scoreboards.FirstOrDefault(x => x.HostName.Equals(sr.LocalName));
-                        if (remove != null)
-                            this.Scoreboards.Remove(remove);
-                        break;
-                }
+                        case ManagedScanListAction.Remove:
+                            var remove = this.Scoreboards.FirstOrDefault(x => x.HostName.Equals(sr.LocalName));
+                            if (remove != null)
+                                this.Scoreboards.Remove(remove);
+                            break;
+                    }
+                });
             });
     }
 
@@ -142,7 +139,6 @@ public class ScoreboardManager : IScoreboardManager
         var state = await this.bleManager.RequestAccess();
         if (state == AccessState.Available)
         {
-            // TODO: signal strength
             this.Scoreboards.Clear();
 
             await scanner.Start(
@@ -150,7 +146,7 @@ public class ScoreboardManager : IScoreboardManager
                     Constants.GameServiceUuid
                 ),
                 null,
-                RxApp.MainThreadScheduler,
+                null,
                 null,
                 TimeSpan.FromSeconds(10)
             );

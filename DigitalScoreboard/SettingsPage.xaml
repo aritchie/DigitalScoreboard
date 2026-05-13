@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:DigitalScoreboard"
@@ -7,7 +7,7 @@
              Title="Settings">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Save" Command="{Binding Save}" />
+        <ToolbarItem Text="Save" Command="{Binding SaveCommand}" />
     </ContentPage.ToolbarItems>
 
     <ScrollView>
@@ -22,7 +22,7 @@
                                    Text="{Binding AwayTeam}" />
 
                         <TextCell Text="Switch"
-                                  Command="{Binding SwitchTeams}" />
+                                  Command="{Binding SwitchTeamsCommand}" />
                     </TableSection>
 
                     <TableSection Title="Game Settings">
@@ -65,15 +65,15 @@
 
                     <TableSection Title="Create Rule Set">
                         <EntryCell Label="Name" Text="{Binding RuleSetName}" />
-                        <TextCell Text="Save" Command="{Binding SaveRuleSet}" />
+                        <TextCell Text="Save" Command="{Binding SaveRuleSetCommand}" />
                         <TextCell Text="Restore Default Rules"
                                   TextColor="Red"
-                                  Command="{Binding RestoreDefaultRules}" />
+                                  Command="{Binding RestoreDefaultRulesCommand}" />
                     </TableSection>
 
                 </TableRoot>
             </TableView>
-       
+
             <VerticalStackLayout BindableLayout.ItemsSource="{Binding SavedRuleSets}">
 
                 <BindableLayout.EmptyView>
