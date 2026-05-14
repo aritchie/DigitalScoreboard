@@ -1,41 +1,46 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-	<PropertyGroup>
-		<TargetFrameworks>net10.0-ios;net10.0-android</TargetFrameworks>
-		<!--<TargetFrameworks>$(TargetFrameworks);net10.0-maccatalyst</TargetFrameworks>-->
-		<OutputType>Exe</OutputType>
-		<RootNamespace>DigitalScoreboard</RootNamespace>
-		<SingleProject>true</SingleProject>
-		<UseMaui>true</UseMaui>
-		<Nullable>enable</Nullable>
-		<ImplicitUsings>enable</ImplicitUsings>
+    <PropertyGroup>
+        <TargetFrameworks>net10.0-ios;net10.0-android</TargetFrameworks>
+        <!--<TargetFrameworks>$(TargetFrameworks);net10.0-maccatalyst</TargetFrameworks>-->
+        <OutputType>Exe</OutputType>
+        <RootNamespace>DigitalScoreboard</RootNamespace>
+        <SingleProject>true</SingleProject>
+        <UseMaui>true</UseMaui>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
 
-		<ApplicationTitle>Scoreboard</ApplicationTitle>
-		<ApplicationId>com.shinysoft.digitalscoreboard</ApplicationId>
-		<ApplicationIdGuid>96336EA4-D002-4D45-8EC9-388D954B35FE</ApplicationIdGuid>
-		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-		<ApplicationVersion>1</ApplicationVersion>
+        <ApplicationTitle>Scoreboard</ApplicationTitle>
+        <ApplicationId>com.shinysoft.digitalscoreboard</ApplicationId>
+        <ApplicationIdGuid>96336EA4-D002-4D45-8EC9-388D954B35FE</ApplicationIdGuid>
+        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+        <ApplicationVersion>1</ApplicationVersion>
 
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24</SupportedOSPlatformVersion>
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">16.0</SupportedOSPlatformVersion>
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">16.0</SupportedOSPlatformVersion>
-		<ShinyVersion>4.1.0-beta-*</ShinyVersion>
-	</PropertyGroup>
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24</SupportedOSPlatformVersion>
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">16.0</SupportedOSPlatformVersion>
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">16.0</SupportedOSPlatformVersion>
+        <ShinyVersion>4.1.0-beta-0113</ShinyVersion>
+    </PropertyGroup>
 
-	<ItemGroup>
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
-		<MauiImage Include="Resources\Images\*" />
-		<MauiFont Include="Resources\Fonts\*" />
-	</ItemGroup>
+    <ItemGroup>
+        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4"/>
+        <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128"/>
+        <MauiImage Include="Resources\Images\*"/>
+        <MauiFont Include="Resources\Fonts\*"/>
+    </ItemGroup>
 
-	<ItemGroup>
-		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.60" />
-		<PackageReference Include="CommunityToolkit.Maui" Version="14.1.1" />
-		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.1" />
-		<PackageReference Include="Shiny.Maui.Shell" Version="6.0.3" />
-		<PackageReference Include="Shiny.BluetoothLE" Version="$(ShinyVersion)" />
-		<PackageReference Include="Shiny.BluetoothLE.Hosting" Version="$(ShinyVersion)" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.*" Condition="'$(Configuration)' == 'Debug'" />
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.60"/>
+        <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+        <PackageReference Include="Shiny.Maui.Controls" Version="1.0.1-beta-0071" />
+        <PackageReference Include="Shiny.Maui.Shell" Version="6.0.3"/>
+        <PackageReference Include="Shiny.Hosting.Maui" Version="$(ShinyVersion)"/>
+        <PackageReference Include="Shiny.BluetoothLE" Version="$(ShinyVersion)"/>
+        <PackageReference Include="Shiny.BluetoothLE.Hosting" Version="$(ShinyVersion)"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+        <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.8"/>
+        <PackageReference Include="Microsoft.Maui.DevFlow.Agent" Version="0.1.0-preview.9.26258.5"/>
     </ItemGroup>
 </Project>

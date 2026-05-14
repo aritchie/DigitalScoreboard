@@ -1,124 +1,226 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<shiny:ShinyContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:DigitalScoreboard"
-             xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:shiny="http://shiny.net/maui/controls"
              x:DataType="local:ScoreboardViewModel"
              x:Class="DigitalScoreboard.ScoreboardPage"
-             BackgroundColor="Black">
+             BackgroundColor="{StaticResource BoardBackground}">
 
-    <ContentPage.Content>
-        <VerticalStackLayout>
-            <Grid RowDefinitions="Auto, Auto, Auto"
-                    ColumnDefinitions="1*, 2*, 1*">
+    <shiny:ShinyContentPage.PageContent>
+        <Grid HorizontalOptions="Fill" VerticalOptions="Fill">
 
-                <local:BoardLabel Title="{Binding HomeTeamName}"
-                                  Info="{Binding HomeTeamScore}"
-                                  Command="{Binding SetScoreCommand}"
-                                  CommandParameter="home"
-                                  Grid.Column="0"
-                                  Grid.Row="0" />
+            <!-- Main Scoreboard Panel -->
+            <Border StrokeShape="RoundRectangle 8"
+                    Stroke="{StaticResource BoardBorderBright}"
+                    StrokeThickness="2"
+                    BackgroundColor="{StaticResource BoardBackground}"
+                    Margin="6"
+                    Padding="4">
 
-                <local:BoardLabel Info="{Binding PeriodClock, Converter={StaticResource TimeSpan}}"
-                                  Command="{Binding TogglePeriodClockCommand}"
-                                  Grid.Column="1"
-                                  Grid.Row="0" />
+                <Grid RowDefinitions="5*, 3*, 3*"
+                      ColumnDefinitions="3*, 4*, 3*"
+                      RowSpacing="3"
+                      ColumnSpacing="3"
+                      HorizontalOptions="Fill"
+                      VerticalOptions="Fill">
 
-                <local:BoardLabel Title="{Binding AwayTeamName}"
-                                  Info="{Binding AwayTeamScore}"
-                                  Command="{Binding SetScoreCommand}"
-                                  CommandParameter="away"
-                                  Grid.Column="2"
-                                  Grid.Row="0" />
+                    <!-- ═══════ ROW 0: SCORES + PERIOD CLOCK ═══════ -->
 
-                <Grid ColumnDefinitions="1*, 1*, 1*, 1*, 1*"
-                      Grid.ColumnSpan="3"
-                      Grid.Row="1">
-
-                    <local:BoardLabel Title="T.0"
-                                      Info="{Binding HomeTeamTimeouts}"
-                                      Command="{Binding DecrementTimeoutCommand}"
+                    <local:BoardLabel Title="{Binding HomeTeamName}"
+                                      Info="{Binding HomeTeamScore}"
+                                      Command="{Binding SetScoreCommand}"
                                       CommandParameter="home"
-                                      Grid.Column="0" />
+                                      Grid.Column="0"
+                                      Grid.Row="0" />
 
-                    <local:BoardLabel Info="&lt;"
-                                      IsVisible="{Binding HomeTeamPossession}"
-                                      IsInfoFramed="False"
-                                      Command="{Binding TogglePossessionCommand}"
-                                      Grid.Column="1" />
+                    <local:BoardLabel Info="{Binding PeriodClock, Converter={StaticResource TimeSpan}}"
+                                      InfoTextColor="{StaticResource ClockRed}"
+                                      Command="{Binding TogglePeriodClockCommand}"
+                                      Grid.Column="1"
+                                      Grid.Row="0" />
 
-                    <local:BoardLabel Info="{Binding PlayClock}"
-                                      Command="{Binding TogglePlayClockCommand}"
-                                      Grid.Column="2" />
-
-                    <local:BoardLabel Info="&gt;"
-                                      IsVisible="{Binding HomeTeamPossession, Converter={StaticResource Not}}"
-                                      IsInfoFramed="False"
-                                      Command="{Binding TogglePossessionCommand}"
-                                      Grid.Column="3" />
-
-                    <local:BoardLabel Title="T.0"
-                                      Info="{Binding AwayTeamTimeouts}"
-                                      Command="{Binding DecrementTimeoutCommand}"
+                    <local:BoardLabel Title="{Binding AwayTeamName}"
+                                      Info="{Binding AwayTeamScore}"
+                                      Command="{Binding SetScoreCommand}"
                                       CommandParameter="away"
-                                      Grid.Column="4" />
-                </Grid>
+                                      Grid.Column="2"
+                                      Grid.Row="0" />
 
-                <Grid ColumnDefinitions="1*, 1*, 1*"
-                        Grid.ColumnSpan="3"
-                        Grid.Row="2">
+                    <!-- ═══════ ROW 1: TIMEOUTS + POSSESSION + PLAY CLOCK ═══════ -->
 
-                    <local:BoardLabel Title="QTR"
-                                        Info="{Binding Period}"
-                                        Command="{Binding IncrementPeriodCommand}"
-                                        Grid.Column="0" />
+                    <Grid ColumnDefinitions="2*, 1*"
+                          ColumnSpacing="3"
+                          Grid.Column="0"
+                          Grid.Row="1"
+                          HorizontalOptions="Fill"
+                          VerticalOptions="Fill">
 
-                    <local:BoardLabel Title="DOWN"
-                                        Info="{Binding Down}"
-                                        Command="{Binding IncrementDownCommand}"
-                                        Grid.Column="1" />
+                        <local:BoardLabel Title="T.O."
+                                          Info="{Binding HomeTeamTimeouts}"
+                                          Command="{Binding DecrementTimeoutCommand}"
+                                          CommandParameter="home"
+                                          Grid.Column="0" />
 
-                    <local:BoardLabel Title="YTG"
-                                        Info="{Binding YardsToGo}"
-                                        Command="{Binding SetYardsToGoCommand}"
-                                        Grid.Column="2" />
-                </Grid>
-            </Grid>
-
-            <Label Text="{Binding ConnectionInfo}"
-                    HorizontalOptions="FillAndExpand"
-                    HorizontalTextAlignment="Center" />
-
-            <mct:Expander>
-                <mct:Expander.Header>
-                    <Label Text="Referee Card" />
-                </mct:Expander.Header>
-
-                <mct:Expander.Content>
-                    <Grid RowDefinitions="1*,1*,1*" ColumnDefinitions="1*,1*,1*,1*,1*,1*">
-
-                        <Label Text="{Binding HomeTeamName}" Grid.Row="0" Grid.Column="0" />
-                        <Button Text="-1" Command="{Binding AddScoreCommand}" CommandParameter="home:-1" Grid.Row="0" Grid.Column="1" />
-                        <Button Text="1" Command="{Binding AddScoreCommand}" CommandParameter="home:1" Grid.Row="0" Grid.Column="2" />
-                        <Button Text="2" Command="{Binding AddScoreCommand}" CommandParameter="home:2" Grid.Row="0" Grid.Column="3" />
-                        <Button Text="3" Command="{Binding AddScoreCommand}" CommandParameter="home:3" Grid.Row="0" Grid.Column="4" />
-                        <Button Text="6" Command="{Binding AddScoreCommand}" CommandParameter="home:6" Grid.Row="0" Grid.Column="5" />
-
-                        <Label Text="{Binding AwayTeamName}" Grid.Row="1" Grid.Column="0" />
-                        <Button Text="-1" Command="{Binding AddScoreCommand}" CommandParameter="away:-1" Grid.Row="1" Grid.Column="1" />
-                        <Button Text="1" Command="{Binding AddScoreCommand}" CommandParameter="away:1" Grid.Row="1" Grid.Column="2" />
-                        <Button Text="2" Command="{Binding AddScoreCommand}" CommandParameter="away:2" Grid.Row="1" Grid.Column="3" />
-                        <Button Text="3" Command="{Binding AddScoreCommand}" CommandParameter="away:3" Grid.Row="1" Grid.Column="4" />
-                        <Button Text="6" Command="{Binding AddScoreCommand}" CommandParameter="away:6" Grid.Row="1" Grid.Column="5" />
-
-                        <Button Text="Start All Clocks"
-                                Command="{Binding StartAllClocksCommand}"
-                                Grid.Row="2"
-                                Grid.ColumnSpan="6" />
+                        <local:BoardLabel Info="&#x25C0;"
+                                          IsVisible="{Binding HomeTeamPossession}"
+                                          IsInfoFramed="False"
+                                          InfoTextColor="{StaticResource PossessionGreen}"
+                                          Command="{Binding TogglePossessionCommand}"
+                                          Grid.Column="1" />
                     </Grid>
 
-                </mct:Expander.Content>
-            </mct:Expander>
-        </VerticalStackLayout>
-    </ContentPage.Content>
-</ContentPage>
+                    <local:BoardLabel Info="{Binding PlayClock}"
+                                      InfoTextColor="{StaticResource LedAmber}"
+                                      Command="{Binding TogglePlayClockCommand}"
+                                      Grid.Column="1"
+                                      Grid.Row="1" />
+
+                    <Grid ColumnDefinitions="1*, 2*"
+                          ColumnSpacing="3"
+                          Grid.Column="2"
+                          Grid.Row="1"
+                          HorizontalOptions="Fill"
+                          VerticalOptions="Fill">
+
+                        <local:BoardLabel Info="&#x25B6;"
+                                          IsVisible="{Binding HomeTeamPossession, Converter={StaticResource Not}}"
+                                          IsInfoFramed="False"
+                                          InfoTextColor="{StaticResource PossessionGreen}"
+                                          Command="{Binding TogglePossessionCommand}"
+                                          Grid.Column="0" />
+
+                        <local:BoardLabel Title="T.O."
+                                          Info="{Binding AwayTeamTimeouts}"
+                                          Command="{Binding DecrementTimeoutCommand}"
+                                          CommandParameter="away"
+                                          Grid.Column="1" />
+                    </Grid>
+
+                    <!-- ═══════ ROW 2: QTR + DOWN + YTG ═══════ -->
+
+                    <local:BoardLabel Title="QTR"
+                                      Info="{Binding Period}"
+                                      Command="{Binding IncrementPeriodCommand}"
+                                      Grid.Column="0"
+                                      Grid.Row="2" />
+
+                    <local:BoardLabel Title="DOWN"
+                                      Info="{Binding Down}"
+                                      Command="{Binding IncrementDownCommand}"
+                                      Grid.Column="1"
+                                      Grid.Row="2" />
+
+                    <local:BoardLabel Title="YTG"
+                                      Info="{Binding YardsToGo}"
+                                      Command="{Binding SetYardsToGoCommand}"
+                                      Grid.Column="2"
+                                      Grid.Row="2" />
+                </Grid>
+            </Border>
+
+            <!-- Connection Info -->
+            <Label Text="{Binding ConnectionInfo}"
+                   TextColor="{StaticResource Gray400}"
+                   FontSize="11"
+                   HorizontalOptions="Center"
+                   VerticalOptions="End"
+                   Margin="0,0,0,4" />
+        </Grid>
+    </shiny:ShinyContentPage.PageContent>
+
+    <shiny:ShinyContentPage.Panels>
+        <shiny:FloatingPanel Position="Bottom"
+                             FitContent="True"
+                             HasBackdrop="False"
+                             ShowHeaderWhenClosed="True"
+                             PanelBackgroundColor="{StaticResource BoardPanelLight}"
+                             PanelCornerRadius="12"
+                             HandleColor="{StaticResource Gray400}">
+
+            <shiny:FloatingPanel.HeaderTemplate>
+                <Label Text="Referee Card"
+                       TextColor="{StaticResource TitleWhite}"
+                       FontAttributes="Bold"
+                       FontSize="14"
+                       BackgroundColor="{StaticResource BoardPanel}"
+                       Padding="12,8"
+                       HorizontalTextAlignment="Center" />
+            </shiny:FloatingPanel.HeaderTemplate>
+
+            <shiny:FloatingPanel.PanelContent>
+                <Grid RowDefinitions="Auto,Auto,Auto"
+                      ColumnDefinitions="1*,1*,1*,1*,1*,1*"
+                      RowSpacing="6"
+                      ColumnSpacing="4"
+                      Padding="8">
+
+                    <Label Text="{Binding HomeTeamName}"
+                           TextColor="{StaticResource TitleWhite}"
+                           FontAttributes="Bold"
+                           VerticalTextAlignment="Center"
+                           HorizontalTextAlignment="Center"
+                           Grid.Row="0" Grid.Column="0" />
+                    <Button Text="-1" Command="{Binding AddScoreCommand}" CommandParameter="home:-1"
+                            BackgroundColor="{StaticResource BoardPanel}" TextColor="{StaticResource ClockRed}"
+                            FontSize="12" Padding="4" CornerRadius="4"
+                            Grid.Row="0" Grid.Column="1" />
+                    <Button Text="+1" Command="{Binding AddScoreCommand}" CommandParameter="home:1"
+                            BackgroundColor="{StaticResource BoardPanel}" TextColor="{StaticResource ScoreYellow}"
+                            FontSize="12" Padding="4" CornerRadius="4"
+                            Grid.Row="0" Grid.Column="2" />
+                    <Button Text="+2" Command="{Binding AddScoreCommand}" CommandParameter="home:2"
+                            BackgroundColor="{StaticResource BoardPanel}" TextColor="{StaticResource ScoreYellow}"
+                            FontSize="12" Padding="4" CornerRadius="4"
+                            Grid.Row="0" Grid.Column="3" />
+                    <Button Text="+3" Command="{Binding AddScoreCommand}" CommandParameter="home:3"
+                            BackgroundColor="{StaticResource BoardPanel}" TextColor="{StaticResource ScoreYellow}"
+                            FontSize="12" Padding="4" CornerRadius="4"
+                            Grid.Row="0" Grid.Column="4" />
+                    <Button Text="+6" Command="{Binding AddScoreCommand}" CommandParameter="home:6"
+                            BackgroundColor="{StaticResource BoardPanel}" TextColor="{StaticResource ScoreYellow}"
+                            FontSize="12" Padding="4" CornerRadius="4"
+                            Grid.Row="0" Grid.Column="5" />
+
+                    <Label Text="{Binding AwayTeamName}"
+                           TextColor="{StaticResource TitleWhite}"
+                           FontAttributes="Bold"
+                           VerticalTextAlignment="Center"
+                           HorizontalTextAlignment="Center"
+                           Grid.Row="1" Grid.Column="0" />
+                    <Button Text="-1" Command="{Binding AddScoreCommand}" CommandParameter="away:-1"
+                            BackgroundColor="{StaticResource BoardPanel}" TextColor="{StaticResource ClockRed}"
+                            FontSize="12" Padding="4" CornerRadius="4"
+                            Grid.Row="1" Grid.Column="1" />
+                    <Button Text="+1" Command="{Binding AddScoreCommand}" CommandParameter="away:1"
+                            BackgroundColor="{StaticResource BoardPanel}" TextColor="{StaticResource ScoreYellow}"
+                            FontSize="12" Padding="4" CornerRadius="4"
+                            Grid.Row="1" Grid.Column="2" />
+                    <Button Text="+2" Command="{Binding AddScoreCommand}" CommandParameter="away:2"
+                            BackgroundColor="{StaticResource BoardPanel}" TextColor="{StaticResource ScoreYellow}"
+                            FontSize="12" Padding="4" CornerRadius="4"
+                            Grid.Row="1" Grid.Column="3" />
+                    <Button Text="+3" Command="{Binding AddScoreCommand}" CommandParameter="away:3"
+                            BackgroundColor="{StaticResource BoardPanel}" TextColor="{StaticResource ScoreYellow}"
+                            FontSize="12" Padding="4" CornerRadius="4"
+                            Grid.Row="1" Grid.Column="4" />
+                    <Button Text="+6" Command="{Binding AddScoreCommand}" CommandParameter="away:6"
+                            BackgroundColor="{StaticResource BoardPanel}" TextColor="{StaticResource ScoreYellow}"
+                            FontSize="12" Padding="4" CornerRadius="4"
+                            Grid.Row="1" Grid.Column="5" />
+
+                    <Button Text="Start All Clocks"
+                            Command="{Binding StartAllClocksCommand}"
+                            BackgroundColor="{StaticResource LedGreen}"
+                            TextColor="{StaticResource BoardBackground}"
+                            FontAttributes="Bold"
+                            FontSize="13"
+                            Padding="6"
+                            CornerRadius="4"
+                            Grid.Row="2"
+                            Grid.ColumnSpan="6" />
+                </Grid>
+            </shiny:FloatingPanel.PanelContent>
+        </shiny:FloatingPanel>
+    </shiny:ShinyContentPage.Panels>
+</shiny:ShinyContentPage>

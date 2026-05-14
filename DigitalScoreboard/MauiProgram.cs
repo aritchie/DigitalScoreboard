@@ -1,6 +1,6 @@
-using CommunityToolkit.Maui;
 using DigitalScoreboard.Infrastructure;
 using DigitalScoreboard.Infrastructure.Impl;
+using Microsoft.Maui.DevFlow.Agent;
 
 namespace DigitalScoreboard;
 
@@ -12,7 +12,8 @@ public static class MauiProgram
         var builder = MauiApp
             .CreateBuilder()
             .UseMauiApp<App>()
-            .UseMauiCommunityToolkit()
+            .UseShiny()
+            .UseShinyControls(x => x.AddDefaultMauiControlFeedback())
             .UseShinyShell(x => x
                 .Add<MainPage, MainViewModel>(registerRoute: false)
                 .Add<ScoreboardPage, ScoreboardViewModel>("Scoreboard")
@@ -28,6 +29,7 @@ public static class MauiProgram
 #if DEBUG
         builder.Logging.SetMinimumLevel(LogLevel.Trace);
         builder.Logging.AddDebug();
+        builder.AddMauiDevFlowAgent();
 #endif
         builder.Services.AddSingleton(DeviceDisplay.Current);
         builder.Services.AddShinyService<AppSettings>();

@@ -12,30 +12,30 @@
             <Style x:Key="InfoLabel" TargetType="local:FillLabel">
                 <Setter Property="FontSize">
                     <Setter.Value>
-                        <OnIdiom Desktop="300"
-                                 Tablet="300"
-                                 Phone="150" />
+                        <OnIdiom x:TypeArguments="x:Double"
+                                 Desktop="250"
+                                 Tablet="200"
+                                 Phone="100" />
                     </Setter.Value>
                 </Setter>
                 <Setter Property="FontFamily" Value="electron" />
-                <Setter Property="Text" Value="Yellow" />
+                <Setter Property="TextColor" Value="Yellow" />
                 <Setter Property="HorizontalTextAlignment" Value="Center" />
                 <Setter Property="VerticalTextAlignment" Value="Center" />
-                <Setter Property="TextColor" Value="Yellow" />
             </Style>
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <VerticalStackLayout HorizontalOptions="FillAndExpand"
-                         VerticalOptions="FillAndExpand">
+    <Grid HorizontalOptions="Fill"
+          VerticalOptions="Fill">
 
-        <VerticalStackLayout.GestureRecognizers>
+        <Grid.GestureRecognizers>
             <TapGestureRecognizer Command="{Binding ToggleCommand}" />
-        </VerticalStackLayout.GestureRecognizers>
+        </Grid.GestureRecognizers>
 
         <local:FillLabel Text="{Binding TimeRemainingText}"
                          Style="{StaticResource InfoLabel}"
-                         VerticalOptions="FillAndExpand"
-                         HorizontalOptions="FillAndExpand" />
-    </VerticalStackLayout>
+                         VerticalOptions="Center"
+                         HorizontalOptions="Center" />
+    </Grid>
 </ContentPage>

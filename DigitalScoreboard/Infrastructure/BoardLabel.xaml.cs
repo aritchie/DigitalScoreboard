@@ -1,4 +1,4 @@
-﻿namespace DigitalScoreboard;
+namespace DigitalScoreboard;
 
 
 public partial class BoardLabel : ContentView
@@ -39,13 +39,27 @@ public partial class BoardLabel : ContentView
         nameof(IsInfoFramed),
         typeof(bool),
         typeof(BoardLabel),
-        null
+        true
     );
     public bool IsInfoFramed
     {
-        get => (bool)this.GetValue(InfoProperty);
-        set => this.SetValue(InfoProperty, value);
+        get => (bool)this.GetValue(IsInfoFramedProperty);
+        set => this.SetValue(IsInfoFramedProperty, value);
     }
+
+
+    public static readonly BindableProperty InfoTextColorProperty = BindableProperty.Create(
+        nameof(InfoTextColor),
+        typeof(Color),
+        typeof(BoardLabel),
+        null
+    );
+    public Color InfoTextColor
+    {
+        get => (Color)this.GetValue(InfoTextColorProperty);
+        set => this.SetValue(InfoTextColorProperty, value);
+    }
+
 
     public static readonly BindableProperty CommandProperty = BindableProperty.Create(
         nameof(Command),
@@ -75,6 +89,8 @@ public partial class BoardLabel : ContentView
 
     protected override void OnPropertyChanged(string? propertyName = null)
     {
+        base.OnPropertyChanged(propertyName);
+
         if (propertyName == TitleProperty.PropertyName)
         {
             this.lblTitle.Text = this.Title;
@@ -94,9 +110,15 @@ public partial class BoardLabel : ContentView
         }
         else if (propertyName == IsInfoFramedProperty.PropertyName)
         {
-            //frInfo.BorderColor = this.IsInfoFramed
-            //    ? Color.LightGray
-            //    : Color. //Color.Transparent;
-        } 
+            this.brInfo.StrokeThickness = this.IsInfoFramed ? 1.5 : 0;
+            this.brInfo.BackgroundColor = this.IsInfoFramed
+                ? (Color)Application.Current!.Resources["BoardPanel"]
+                : Colors.Transparent;
+        }
+        else if (propertyName == InfoTextColorProperty.PropertyName)
+        {
+            if (this.InfoTextColor != null)
+                this.lblInfo.TextColor = this.InfoTextColor;
+        }
     }
 }

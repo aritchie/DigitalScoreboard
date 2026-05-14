@@ -1,65 +1,43 @@
 # Digital Scoreboard
 
-A football scoreboard that can be controlled through Bluetooth.  Great for little league games.
+A football scoreboard app built with .NET MAUI that can be controlled through Bluetooth LE. Great for little league games.
 
 ## Features
+
+* LED-style scoreboard display optimized for tablets in landscape
+* Bluetooth LE connectivity — host a scoreboard on a tablet and control it from a phone
+* Standalone mode for single-device use
 * Customizable settings
     * Team Names
     * Game & Play Clock Times
     * Number of Downs (little leagues often have extra downs)
     * Timeouts
-    * Default Yards-To-Go (once it is 1st down again)
-* Full Screen Clock for Half Time or Play Clock
-* Screen Properties
-    * Current quarter/period
-    * Current Down
-    * Play Clock
-    * Game Clock
-    * Timeouts Remaining
-    * Ball Possession
-    * Yards-To-Go
+    * Default Yards-To-Go
+    * Save/Load Rule Sets
+* Full screen clock for Half Time or Play Clock
+* Referee Card — quick-tap score buttons (+1, +2, +3, +6, -1) for both teams
+* Auto-sizing text that fills available space
 
-## The "Stack"
+## Scoreboard Display
+
+* Current quarter/period
+* Current Down
+* Play Clock
+* Game Clock
+* Timeouts Remaining
+* Ball Possession
+* Yards-To-Go
+* Team scores
+
+## The Stack
 
 * .NET MAUI
-* Prism
-* ReactiveUI
-* Shiny (BluetoothLE & BluetoothLE Hosting)
-* Shiny.Framework (brings together Shiny, Prism, & ReactiveUI in a tidy little bundle)
+* CommunityToolkit.Mvvm
+* Shiny.BluetoothLE & Shiny.BluetoothLE.Hosting
+* Shiny.Maui.Shell
 
-## Scoreboard
-This screen is meant for tablets in landscape view.  It sets up a bluetooth LE host using Shiny.BluetoothLE.Hosting that can allow connections to control the scoreboard clocks and scores
+## How It Works
 
-You can also control most settings, pause/resume of clocks, etc by tapping on the screen.  This is a good option if you don't have a tablet and a phone to remote control with or if bluetooth distance is a problem.
+The scoreboard screen is designed for tablets in landscape view. It sets up a Bluetooth LE host using Shiny.BluetoothLE.Hosting that allows a second device to connect and control the scoreboard clocks and scores remotely.
 
-<img src="scoreboard.png" />
-
-## Settings
-
-The settings screen allows you to set all of the scoreboard constraints and others things like team names
-
-<img src="settings.png" />
-
-## TODO
-* Pretty Up
-* Referee Card
-    * 1 press button to start play clock, 2nd press to start period clock, 3rd press to reset/stop
-    * Need to be able sync & tell what state each timer is in
-* View Remote Host Rules
-* Load/Save Rulesets in settings
-* Online Error Log - AppCenter, Firebase, Sentry, etc
-* Client can tell remote scoreboard to go to fullscreen play clock or timer
-
-## ISSUES
-* Period time remaining is not sync'ing over
-* iOS
-    * Lock orientation on scoreboard
-* Stop period timer when leaving scoreboard if hosted or self
-* Time isn't perfectly in-sync
-* Settings
-    * Settings aren't being saved
-    * Rulesets
-        * Delete
-        * Saving rulesets, what if only team name changes (which isn't part of rule set)
-        * Confusing to save (could piggyback on isDirty check)
-    
+You can also control everything by tapping directly on the scoreboard — tap scores, clocks, quarter, down, or yards to change them. The Referee Card expander provides quick-add score buttons for fast game updates.

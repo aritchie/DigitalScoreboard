@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:DigitalScoreboard"
@@ -11,12 +11,12 @@
                 <Setter Property="FontSize">
                     <Setter.Value>
                         <OnIdiom x:TypeArguments="x:Double"
-                                 Desktop="100"
-                                 Tablet="100"
-                                 Phone="25" />
+                                 Desktop="22"
+                                 Tablet="20"
+                                 Phone="12" />
                     </Setter.Value>
                 </Setter>
-                <Setter Property="Text" Value="White" />
+                <Setter Property="TextColor" Value="{StaticResource TitleWhite}" />
                 <Setter Property="FontAttributes" Value="Bold" />
                 <Setter Property="HorizontalTextAlignment" Value="Center" />
                 <Setter Property="VerticalTextAlignment" Value="Center" />
@@ -26,44 +26,49 @@
                 <Setter Property="FontSize">
                     <Setter.Value>
                         <OnIdiom x:TypeArguments="x:Double"
-                                 Desktop="150"
-                                 Tablet="150"
-                                 Phone="40" />
+                                 Desktop="120"
+                                 Tablet="90"
+                                 Phone="36" />
                     </Setter.Value>
                 </Setter>
                 <Setter Property="FontFamily" Value="electron" />
-                <Setter Property="Text" Value="Yellow" />
+                <Setter Property="TextColor" Value="{StaticResource ScoreYellow}" />
                 <Setter Property="HorizontalTextAlignment" Value="Center" />
                 <Setter Property="VerticalTextAlignment" Value="Center" />
-                <Setter Property="TextColor" Value="Yellow" />
-            </Style>
-
-            <Style x:Key="InfoFrame" TargetType="Frame">
-                <Setter Property="CornerRadius" Value="0" />
-                <Setter Property="BorderColor" Value="LightGray" />
-                <Setter Property="BackgroundColor" Value="Transparent" />
             </Style>
         </ResourceDictionary>
     </ContentView.Resources>
 
     <ContentView.Content>
-        <VerticalStackLayout>
-            <VerticalStackLayout.GestureRecognizers>
+        <Grid RowDefinitions="Auto, *"
+              Padding="2"
+              HorizontalOptions="Fill"
+              VerticalOptions="Fill">
+
+            <Grid.GestureRecognizers>
                 <TapGestureRecognizer x:Name="grCommand" />
-            </VerticalStackLayout.GestureRecognizers>
+            </Grid.GestureRecognizers>
 
             <Label x:Name="lblTitle"
-                    Style="{StaticResource TitleLabel}"
-                    IsVisible="false" />
+                   Style="{StaticResource TitleLabel}"
+                   IsVisible="false"
+                   Padding="0,2,0,0"
+                   Grid.Row="0" />
 
-            <Frame x:Name="frInfo"
-                    Style="{StaticResource InfoFrame}">
+            <Border x:Name="brInfo"
+                    StrokeShape="RoundRectangle 4"
+                    Stroke="{StaticResource BoardBorder}"
+                    StrokeThickness="1.5"
+                    BackgroundColor="{StaticResource BoardPanel}"
+                    Padding="6,2"
+                    HorizontalOptions="Fill"
+                    VerticalOptions="Fill"
+                    Grid.Row="1">
                 <local:FillLabel x:Name="lblInfo"
-                                    Style="{StaticResource InfoLabel}"
-                                    VerticalOptions="FillAndExpand"
-                                    HorizontalOptions="FillAndExpand" />
-            </Frame>
-        </VerticalStackLayout>
+                                 Style="{StaticResource InfoLabel}"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Center" />
+            </Border>
+        </Grid>
     </ContentView.Content>
 </ContentView>
-

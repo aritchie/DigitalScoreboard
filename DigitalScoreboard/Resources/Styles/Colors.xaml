@@ -41,4 +41,19 @@
     <Color x:Key="Blue200Accent">#72ACF1</Color>
     <Color x:Key="Blue300Accent">#A7CBF6</Color>
 
+    <!-- Scoreboard Colors -->
+    <Color x:Key="BoardBackground">#0A0E14</Color>
+    <Color x:Key="BoardPanel">#141B24</Color>
+    <Color x:Key="BoardPanelLight">#1C2533</Color>
+    <Color x:Key="BoardBorder">#2A3545</Color>
+    <Color x:Key="BoardBorderBright">#3D4F66</Color>
+    <Color x:Key="LedAmber">#FFB800</Color>
+    <Color x:Key="LedRed">#FF3333</Color>
+    <Color x:Key="LedGreen">#00E676</Color>
+    <Color x:Key="LedDim">#33442200</Color>
+    <Color x:Key="ScoreYellow">#FFD600</Color>
+    <Color x:Key="ClockRed">#FF4444</Color>
+    <Color x:Key="TitleWhite">#E0E8F0</Color>
+    <Color x:Key="PossessionGreen">#00E676</Color>
+
 </ResourceDictionary>

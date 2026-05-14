@@ -6,7 +6,7 @@ using UIKit;
 namespace DigitalScoreboard;
 
 
-public partial class ScoreboardPage : ContentPage
+public partial class ScoreboardPage : Shiny.Maui.Controls.FloatingPanel.ShinyContentPage
 {
     public ScoreboardPage()
     {

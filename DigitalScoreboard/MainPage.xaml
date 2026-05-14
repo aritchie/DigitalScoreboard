@@ -4,23 +4,105 @@
              xmlns:local="clr-namespace:DigitalScoreboard"
              x:DataType="local:MainViewModel"
              x:Class="DigitalScoreboard.MainPage"
-             Title="Scoreboard">
+             Title="Scoreboard"
+             BackgroundColor="{StaticResource BoardBackground}">
 
     <ScrollView>
         <VerticalStackLayout
-            Spacing="25"
-            Padding="30,0"
+            Spacing="12"
+            Padding="30,40"
             VerticalOptions="Center">
 
-            <!--if game-->
-            <Button Text="Current Game" Command="{Binding GoToCurrentCommand}" IsVisible="{Binding HasCurrentGame}" />
-            <Button Text="End Game" Command="{Binding EndGameCommand}" IsVisible="{Binding HasCurrentGame}" />
+            <!-- App Title -->
+            <Label Text="DIGITAL"
+                   FontFamily="electron"
+                   FontSize="42"
+                   TextColor="{StaticResource ScoreYellow}"
+                   HorizontalTextAlignment="Center"
+                   Margin="0,0,0,-10" />
+            <Label Text="SCOREBOARD"
+                   FontFamily="electron"
+                   FontSize="42"
+                   TextColor="{StaticResource ClockRed}"
+                   HorizontalTextAlignment="Center"
+                   Margin="0,0,0,20" />
 
-            <Button Text="Start New Game" Command="{Binding NewGameCommand}" />
-            <Button Text="Settings" Command="{Binding GoToSettingsCommand}" />
+            <!-- Active Game Section -->
+            <Border StrokeShape="RoundRectangle 8"
+                    Stroke="{StaticResource PossessionGreen}"
+                    StrokeThickness="1.5"
+                    BackgroundColor="{StaticResource BoardPanel}"
+                    Padding="16,12"
+                    IsVisible="{Binding HasCurrentGame}"
+                    Margin="0,0,0,8">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="GAME IN PROGRESS"
+                           TextColor="{StaticResource PossessionGreen}"
+                           FontAttributes="Bold"
+                           FontSize="13"
+                           HorizontalTextAlignment="Center" />
+                    <Button Text="Resume Game"
+                            Command="{Binding GoToCurrentCommand}"
+                            BackgroundColor="{StaticResource PossessionGreen}"
+                            TextColor="{StaticResource BoardBackground}"
+                            FontAttributes="Bold"
+                            CornerRadius="6" />
+                    <Button Text="End Game"
+                            Command="{Binding EndGameCommand}"
+                            BackgroundColor="{StaticResource ClockRed}"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            CornerRadius="6" />
+                </VerticalStackLayout>
+            </Border>
 
-            <Button Text="Half Time Countdown" Command="{Binding HalfTimeCommand}" />
-            <Button Text="Play Clock" Command="{Binding GoToPlayClockCommand}" />
+            <!-- Main Actions -->
+            <Border StrokeShape="RoundRectangle 8"
+                    Stroke="{StaticResource BoardBorder}"
+                    StrokeThickness="1.5"
+                    BackgroundColor="{StaticResource BoardPanel}"
+                    Padding="16,12">
+                <VerticalStackLayout Spacing="10">
+                    <Button Text="New Game"
+                            Command="{Binding NewGameCommand}"
+                            BackgroundColor="{StaticResource LedAmber}"
+                            TextColor="{StaticResource BoardBackground}"
+                            FontAttributes="Bold"
+                            FontSize="16"
+                            CornerRadius="6" />
+                    <Button Text="Settings"
+                            Command="{Binding GoToSettingsCommand}"
+                            BackgroundColor="{StaticResource BoardPanelLight}"
+                            TextColor="{StaticResource TitleWhite}"
+                            CornerRadius="6" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Timers -->
+            <Border StrokeShape="RoundRectangle 8"
+                    Stroke="{StaticResource BoardBorder}"
+                    StrokeThickness="1.5"
+                    BackgroundColor="{StaticResource BoardPanel}"
+                    Padding="16,12">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="TIMERS"
+                           TextColor="{StaticResource Gray400}"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center" />
+                    <Button Text="Half Time Countdown"
+                            Command="{Binding HalfTimeCommand}"
+                            BackgroundColor="{StaticResource BoardPanelLight}"
+                            TextColor="{StaticResource ScoreYellow}"
+                            CornerRadius="6" />
+                    <Button Text="Play Clock"
+                            Command="{Binding GoToPlayClockCommand}"
+                            BackgroundColor="{StaticResource BoardPanelLight}"
+                            TextColor="{StaticResource ScoreYellow}"
+                            CornerRadius="6" />
+                </VerticalStackLayout>
+            </Border>
+
         </VerticalStackLayout>
     </ScrollView>
 
