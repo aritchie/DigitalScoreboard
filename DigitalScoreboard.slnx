@@ -1,7 +1,9 @@
 <Solution>
   <Folder Name="/Solution Items/">
-    <File Path="features per scoreboard.xlsx" />
     <File Path="readme.md" />
+    <File Path="screenshots\mainpage.png" />
+    <File Path="screenshots\refereecard.png" />
+    <File Path="screenshots\scoreboard.png" />
   </Folder>
   <Project Path="DigitalScoreboard/DigitalScoreboard.csproj">
     <Deploy />

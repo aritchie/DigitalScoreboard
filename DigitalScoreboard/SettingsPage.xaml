@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:DigitalScoreboard"
+             xmlns:tv="http://shiny.net/maui/controls"
              x:Class="DigitalScoreboard.SettingsPage"
              x:DataType="local:SettingsViewModel"
              Title="Settings">
@@ -10,82 +11,85 @@
         <ToolbarItem Text="Save" Command="{Binding SaveCommand}" />
     </ContentPage.ToolbarItems>
 
-    <ScrollView>
-        <VerticalStackLayout>
-            <TableView>
-                <TableRoot>
-                    <TableSection Title="Teams">
-                        <EntryCell Label="Home"
-                                   Text="{Binding HomeTeam}" />
+    <tv:TableView>
+        <tv:TableRoot>
+            <tv:TableSection Title="Teams">
+                <tv:EntryCell Title="Home"
+                              ValueText="{Binding HomeTeam, Mode=TwoWay}"
+                              Placeholder="Home team name" />
 
-                        <EntryCell Label="Away"
-                                   Text="{Binding AwayTeam}" />
+                <tv:EntryCell Title="Away"
+                              ValueText="{Binding AwayTeam, Mode=TwoWay}"
+                              Placeholder="Away team name" />
 
-                        <TextCell Text="Switch"
-                                  Command="{Binding SwitchTeamsCommand}" />
-                    </TableSection>
+                <tv:CommandCell Title="Switch Teams"
+                                Command="{Binding SwitchTeamsCommand}" />
+            </tv:TableSection>
 
-                    <TableSection Title="Game Settings">
+            <tv:TableSection Title="Game Settings">
+                <tv:NumberPickerCell Title="Quarters/Periods"
+                                     Number="{Binding Periods, Mode=TwoWay}"
+                                     Min="1" Max="9" />
 
-                        <EntryCell Label="Quarters/Periods"
-                                   Text="{Binding Periods}"
-                                   Keyboard="Numeric" />
+                <tv:NumberPickerCell Title="Downs"
+                                     Number="{Binding Downs, Mode=TwoWay}"
+                                     Min="1" Max="20" />
 
-                        <EntryCell Label="Downs"
-                                   Text="{Binding Downs}"
-                                   Keyboard="Numeric" />
+                <tv:NumberPickerCell Title="Max Timeouts"
+                                     Number="{Binding MaxTimeouts, Mode=TwoWay}"
+                                     Min="1" Max="9" />
 
-                        <EntryCell Label="Max Timeouts"
-                                   Text="{Binding MaxTimeouts}"
-                                   Keyboard="Numeric" />
+                <tv:NumberPickerCell Title="Default Yards To Go"
+                                     Number="{Binding DefaultYardsToGo, Mode=TwoWay}"
+                                     Min="10" Max="100" />
+            </tv:TableSection>
 
-                        <EntryCell Label="Default Yards To Go"
-                                   Text="{Binding DefaultYardsToGo}"
-                                   Keyboard="Numeric" />
-                    </TableSection>
+            <tv:TableSection Title="Game Clocks">
+                <tv:NumberPickerCell Title="Quarter Duration"
+                                     Number="{Binding PeriodDuration, Mode=TwoWay}"
+                                     Min="2" Max="120"
+                                     Unit="min" />
 
-                    <TableSection Title="Game Clocks">
-                        <EntryCell Label="Quarter Duration (Minutes)"
-                                   Text="{Binding PeriodDuration}"
-                                   Keyboard="Numeric" />
+                <tv:NumberPickerCell Title="Play Clock"
+                                     Number="{Binding PlayClock, Mode=TwoWay}"
+                                     Min="10" Max="120"
+                                     Unit="sec" />
 
-                        <EntryCell Label="Play Clock (Seconds)"
-                                   Text="{Binding PlayClock}"
-                                   Keyboard="Numeric" />
+                <tv:NumberPickerCell Title="Break Time"
+                                     Number="{Binding BreakTimeMins, Mode=TwoWay}"
+                                     Min="1" Max="99"
+                                     Unit="min" />
+            </tv:TableSection>
 
-                        <EntryCell Label="Break Time (Minutes)"
-                                   Text="{Binding BreakTimeMins}"
-                                   Keyboard="Numeric" />
-                    </TableSection>
+            <tv:TableSection Title="Host">
+                <tv:EntryCell Title="Advertising Name"
+                              ValueText="{Binding AdvertisingName, Mode=TwoWay}"
+                              Placeholder="4-8 characters"
+                              MaxLength="8" />
+            </tv:TableSection>
 
-                    <TableSection Title="Host">
-                        <EntryCell Label="Advertising Name"
-                                   Text="{Binding AdvertisingName}" />
-                    </TableSection>
+            <tv:TableSection Title="Rule Sets">
+                <tv:EntryCell Title="Name"
+                              ValueText="{Binding RuleSetName, Mode=TwoWay}"
+                              Placeholder="Rule set name" />
 
-                    <TableSection Title="Create Rule Set">
-                        <EntryCell Label="Name" Text="{Binding RuleSetName}" />
-                        <TextCell Text="Save" Command="{Binding SaveRuleSetCommand}" />
-                        <TextCell Text="Restore Default Rules"
-                                  TextColor="Red"
-                                  Command="{Binding RestoreDefaultRulesCommand}" />
-                    </TableSection>
+                <tv:CommandCell Title="Save Rule Set"
+                                Command="{Binding SaveRuleSetCommand}" />
 
-                </TableRoot>
-            </TableView>
+                <tv:CommandCell Title="Restore Default Rules"
+                                Command="{Binding RestoreDefaultRulesCommand}" />
+            </tv:TableSection>
 
-            <VerticalStackLayout BindableLayout.ItemsSource="{Binding SavedRuleSets}">
-
-                <BindableLayout.EmptyView>
-                    <Label Text="No Saved Rules" />
-                </BindableLayout.EmptyView>
-
-                <BindableLayout.ItemTemplate>
+            <tv:TableSection Title="Saved Rule Sets"
+                             ItemsSource="{Binding SavedRuleSets}">
+                <tv:TableSection.ItemTemplate>
                     <DataTemplate x:DataType="local:RuleSetViewModel">
-                        <Button Text="{Binding Name}" Command="{Binding Load}" />
+                        <tv:CommandCell Title="{Binding Name}"
+                                        Command="{Binding Load}"
+                                        ShowArrow="True" />
                     </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </VerticalStackLayout>
-        </VerticalStackLayout>
-    </ScrollView>
+                </tv:TableSection.ItemTemplate>
+            </tv:TableSection>
+        </tv:TableRoot>
+    </tv:TableView>
 </ContentPage>
